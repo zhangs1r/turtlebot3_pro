@@ -26,7 +26,7 @@ camera:
   width: 640
   height: 480
   hz: 15.0
-  # provisional 4:3 centre crop preserving ~58 deg vertical FoV; replace with CameraInfo
-  vfov_deg: 58.0
+  # Measured from 640x480 aligned-depth CameraInfo: 2 atan(height / (2 fy))
+  vfov_deg: 42.9344954776
   near: 0.30
   far: 3.0

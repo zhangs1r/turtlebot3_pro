@@ -98,7 +98,7 @@ def main():
             assert depth.encoding == '32FC1' and depth.step == depth.width * 4
             assert color.encoding in ('rgb8', 'bgr8') and color.step == color.width * 3
             assert len(color.data) == color.step * color.height
-            assert 420 < ci.k[0] < 445
+            assert 590 < ci.k[0] < 625
             def ray(angle):
                 i=round((angle-scan.angle_min)/scan.angle_increment)
                 return float(np.median(scan.ranges[i-5:i+6]))
