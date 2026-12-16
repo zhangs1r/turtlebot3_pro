@@ -5,7 +5,7 @@
   说明：
   1) 本文件是“源文件”，建议优先修改这里。
   2) turtlebot3_burger_pro.urdf 可由 xacro 展开生成，适合运行时直接加载。
-  3) 本体几何基本沿用 TB3 Burger，传感器按 RPLIDAR A2M12 + RealSense D435i 改装结构近似。
+  3) 本体几何沿用 TB3 Burger；传感器按 pro_geometry.yaml 的照片估值与 SDK 名义参数生成，未标定。
 -->
 <robot name="turtlebot3_burger"
   xmlns:xacro="http://ros.org/wiki/xacro">
@@ -17,6 +17,13 @@
   <xacro:arg name="namespace" default=""/>
   <xacro:property name="namespace" value="$(arg namespace)"/>
 
+  <!-- Hardware drivers own internal optical TFs. Only the simulation URDF adds this link. -->
+  <xacro:arg name="sim_optical" default="false"/>
+  <xacro:property name="cfg" value="${xacro.load_yaml('pro_geometry.yaml')}"/>
+  <xacro:property name="lid" value="${cfg.lidar}"/>
+  <xacro:property name="cam" value="${cfg.camera}"/>
+  <xacro:property name="shell_dz" value="${lid.shell_top_z - lid.shell_height/2 - lid.scan_z}"/>
+  <xacro:property name="camera_x" value="${lid.x + cam.front_from_lidar_x - cam.front_to_depth_zero}"/>
   <!-- 可视化颜色定义（不影响物理，仅影响 RViz/Gazebo 外观）。 -->
   <material name="black"><color rgba="0.0 0.0 0.0 1.0"/></material>
   <material name="dark"><color rgba="0.3 0.3 0.3 1.0"/></material>
@@ -38,7 +45,7 @@
   <joint name="${namespace}base_joint" type="fixed">
     <parent link="${namespace}base_footprint"/>
     <child link="${namespace}base_link"/>
-    <origin xyz="0.0 0.0 0.010" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 ${cfg.base_z}" rpy="0 0 0"/>
   </joint>
 
   <link name="${namespace}base_link">
@@ -58,7 +65,7 @@
     </collision>
 
     <inertial>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="-0.032 0 0.070" rpy="0 0 0"/>
       <mass value="8.2573504e-01"/>
       <inertia ixx="2.2124416e-03" ixy="-1.2294101e-05" ixz="3.4938785e-05" iyy="2.1193702e-03" iyz="-5.0120904e-06" izz="2.0064271e-03" />
     </inertial>
@@ -70,14 +77,14 @@
   <joint name="${namespace}wheel_left_joint" type="continuous">
     <parent link="${namespace}base_link"/>
     <child link="${namespace}wheel_left_link"/>
-    <origin xyz="0.0 0.08 0.023" rpy="-1.57 0 0"/>
+    <origin xyz="0.0 0.08 ${0.033-cfg.base_z}" rpy="-1.5707963267948966 0 0"/>
     <axis xyz="0 0 1"/>
     <dynamics damping="0.2" friction="0.2"/>
   </joint>
 
   <link name="${namespace}wheel_left_link">
     <visual>
-      <origin xyz="0 0 0" rpy="1.57 0 0"/>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 0"/>
       <geometry>
         <mesh filename="package://turtlebot3_description/meshes/wheels/left_tire.stl" scale="0.001 0.001 0.001"/>
       </geometry>
@@ -101,14 +108,14 @@
   <joint name="${namespace}wheel_right_joint" type="continuous">
     <parent link="${namespace}base_link"/>
     <child link="${namespace}wheel_right_link"/>
-    <origin xyz="0.0 -0.080 0.023" rpy="-1.57 0 0"/>
+    <origin xyz="0.0 -0.080 ${0.033-cfg.base_z}" rpy="-1.5707963267948966 0 0"/>
     <axis xyz="0 0 1"/>
     <dynamics damping="0.2" friction="0.2"/>
   </joint>
 
   <link name="${namespace}wheel_right_link">
     <visual>
-      <origin xyz="0 0 0" rpy="1.57 0 0"/>
+      <origin xyz="0 0 0" rpy="1.5707963267948966 0 0"/>
       <geometry>
         <mesh filename="package://turtlebot3_description/meshes/wheels/right_tire.stl" scale="0.001 0.001 0.001"/>
       </geometry>
@@ -133,14 +140,14 @@
   <joint name="${namespace}caster_back_joint" type="fixed">
     <parent link="${namespace}base_link"/>
     <child link="${namespace}caster_back_link"/>
-    <origin xyz="-0.081 0 -0.004" rpy="-1.57 0 0"/>
+    <origin xyz="-0.081 0 ${0.005-cfg.base_z}" rpy="-1.5707963267948966 0 0"/>
   </joint>
 
   <link name="${namespace}caster_back_link">
     <collision>
-      <origin xyz="0 0.001 0" rpy="0 0 0"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.030 0.009 0.020"/>
+        <sphere radius="0.005"/>
       </geometry>
     </collision>
 
@@ -164,28 +171,28 @@
   <joint name="${namespace}scan_joint" type="fixed">
     <parent link="${namespace}base_link"/>
     <child link="${namespace}base_scan"/>
-    <origin xyz="-0.032 0 0.172" rpy="0 0 0"/>
+    <origin xyz="${lid.x} ${lid.y} ${lid.scan_z-cfg.base_z}" rpy="${lid.rpy[0]} ${lid.rpy[1]} ${lid.rpy[2]}"/>
   </joint>
 
   <link name="${namespace}base_scan">
     <visual>
-      <origin xyz="0 0 0.0" rpy="0 0 0"/>
+      <origin xyz="0 0 ${shell_dz}" rpy="0 0 0"/>
       <geometry>
-        <cylinder length="0.041" radius="0.038"/>
+        <cylinder length="${lid.shell_height}" radius="${lid.radius}"/>
       </geometry>
-      <material name="dark"/>
+      <material name="black"/>
     </visual>
 
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="0 0 ${shell_dz}" rpy="0 0 0"/>
       <geometry>
-        <cylinder length="0.041" radius="0.038"/>
+        <cylinder length="${lid.shell_height}" radius="${lid.radius}"/>
       </geometry>
     </collision>
 
     <inertial>
       <mass value="0.19" />
-      <origin xyz="0 0 0" />
+      <origin xyz="0 0 ${shell_dz}" />
       <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001" />
     </inertial>
   </link>
@@ -194,30 +201,38 @@
   <joint name="${namespace}camera_joint" type="fixed">
     <parent link="${namespace}base_link"/>
     <child link="${namespace}camera_link"/>
-    <origin xyz="0.035 0 0.185" rpy="0 0 0"/>
+    <origin xyz="${camera_x} ${cam.y} ${cam.center_z-cfg.base_z}" rpy="${cam.rpy[0]} ${cam.rpy[1]} ${cam.rpy[2]}"/>
   </joint>
 
   <link name="${namespace}camera_link">
     <visual>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="${cam.front_to_depth_zero-cam.size[0]/2} ${cam.body_y} 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.025 0.09 0.025"/>
+        <box size="${cam.size[0]} ${cam.size[1]} ${cam.size[2]}"/>
       </geometry>
-      <material name="blue"/>
+      <material name="white"/>
     </visual>
 
     <collision>
-      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <origin xyz="${cam.front_to_depth_zero-cam.size[0]/2} ${cam.body_y} 0" rpy="0 0 0"/>
       <geometry>
-        <box size="0.025 0.09 0.025"/>
+        <box size="${cam.size[0]} ${cam.size[1]} ${cam.size[2]}"/>
       </geometry>
     </collision>
 
     <inertial>
       <mass value="0.072"/>
-      <origin xyz="0 0 0"/>
+      <origin xyz="${cam.front_to_depth_zero-cam.size[0]/2} ${cam.body_y} 0"/>
       <inertia ixx="1e-4" ixy="0.0" ixz="0.0" iyy="1e-4" iyz="0.0" izz="1e-4"/>
     </inertial>
   </link>
 
+  <xacro:if value="$(arg sim_optical)">
+    <joint name="${namespace}camera_depth_optical_joint" type="fixed">
+      <parent link="${namespace}camera_link"/>
+      <child link="${namespace}camera_depth_optical_frame"/>
+      <origin xyz="${cam.optical_xyz[0]} ${cam.optical_xyz[1]} ${cam.optical_xyz[2]}" rpy="${-pi/2} 0 ${-pi/2}"/>
+    </joint>
+    <link name="${namespace}camera_depth_optical_frame"/>
+  </xacro:if>
 </robot>

@@ -1,0 +1,5 @@
+base_scan: 1600 rays, 0.20..12.00 m
+Lidar: wall 1.5299 m, tall panel at 0.43 rad 0.6958 m
+camera_depth_optical_frame: 640x480, rgb8, 32FC1, fx 432.971 px
+Depth: wall 1.4571 m, low panel 0.5567 m
+PASS: low panel depth, high panel and far wall range

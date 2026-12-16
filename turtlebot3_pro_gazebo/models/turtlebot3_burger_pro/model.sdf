@@ -10,35 +10,41 @@
   -->
   <model name="turtlebot3_burger_pro">
     <pose>0.0 0.0 0.0 0.0 0.0 0.0</pose>
-
     <!-- 基准坐标系：贴地，不含碰撞体 -->
-    <link name="base_footprint"/>
-
+    <link name="base_footprint">
+      <!-- Avoid implicit 1 kg bodies on frame-only links. -->
+      <inertial>
+        <mass>0.0001</mass>
+        <inertia>
+          <ixx>1e-8</ixx>
+          <iyy>1e-8</iyy>
+          <izz>1e-8</izz>
+        </inertia>
+      </inertial>
+    </link>
     <!-- 机体主链接 -->
     <link name="base_link">
-
+      <pose>0 0 0.01 0 0 0</pose>
       <inertial>
-        <pose>-0.032 0 0.070 0 0 0</pose>
+        <pose>-0.032 0 0.07 0 0 0</pose>
         <inertia>
-          <ixx>7.2397393e-01</ixx>
-          <ixy>4.686399e-10</ixy>
-          <ixz>-1.09525703e-08</ixz>
-          <iyy>7.2397393e-01</iyy>
-          <iyz>2.8582649e-09</iyz>
-          <izz>6.53050163e-01</izz>
+          <ixx>2.2124416e-03</ixx>
+          <ixy>-1.2294101e-05</ixy>
+          <ixz>3.4938785e-05</ixz>
+          <iyy>2.1193702e-03</iyy>
+          <iyz>-5.0120904e-06</iyz>
+          <izz>2.0064271e-03</izz>
         </inertia>
         <mass>8.2573504e-01</mass>
       </inertial>
-
       <collision name="base_collision">
-        <pose>-0.032 0 0.070 0 0 0</pose>
+        <pose>-0.032 0 0.07 0 0 0</pose>
         <geometry>
           <box>
-            <size>0.140 0.140 0.140</size>
+            <size>0.14 0.14 0.143</size>
           </box>
         </geometry>
       </collision>
-
       <visual name="base_visual">
         <pose>-0.032 0 0 0 0 0</pose>
         <geometry>
@@ -53,9 +59,18 @@
         </material>
       </visual>
     </link>
-
     <!-- IMU 链接 + Gazebo ROS IMU 插件 -->
     <link name="imu_link">
+      <pose>-0.032 0 0.078 0 0 0</pose>
+      <!-- Avoid implicit 1 kg bodies on frame-only links. -->
+      <inertial>
+        <mass>0.0001</mass>
+        <inertia>
+          <ixx>1e-8</ixx>
+          <iyy>1e-8</iyy>
+          <izz>1e-8</izz>
+        </inertia>
+      </inertial>
       <sensor name="tb3_imu" type="imu">
         <always_on>true</always_on>
         <update_rate>200</update_rate>
@@ -109,40 +124,36 @@
         </plugin>
       </sensor>
     </link>
-
     <!-- RPLIDAR A2M12 链接 + Ray Sensor（发布 /scan） -->
     <link name="base_scan">
-      <pose>-0.032 0 0.172 0 0 0</pose>
-
+      <pose>-0.032 0 0.205 0 0 0</pose>
       <inertial>
-        <pose>0 0 0 0 0 0</pose>
+        <pose>0 0 -0.009 0 0 0</pose>
         <inertia>
           <ixx>0.001</ixx>
-          <ixy>0.000</ixy>
-          <ixz>0.000</ixz>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
           <iyy>0.001</iyy>
-          <iyz>0.000</iyz>
+          <iyz>0.0</iyz>
           <izz>0.001</izz>
         </inertia>
         <mass>0.19</mass>
       </inertial>
-
       <collision name="lidar_sensor_collision">
-        <pose>0 0 0 0 0 0</pose>
+        <pose>0 0 -0.009 0 0 0</pose>
         <geometry>
           <cylinder>
             <radius>0.038</radius>
-            <length>0.041</length>
+            <length>0.038</length>
           </cylinder>
         </geometry>
       </collision>
-
       <visual name="lidar_sensor_visual">
-        <pose>0 0 0 0 0 0</pose>
+        <pose>0 0 -0.009 0 0 0</pose>
         <geometry>
           <cylinder>
             <radius>0.038</radius>
-            <length>0.041</length>
+            <length>0.038</length>
           </cylinder>
         </geometry>
         <material>
@@ -150,30 +161,24 @@
           <diffuse>0.08 0.08 0.08 1.0</diffuse>
         </material>
       </visual>
-
       <sensor name="rplidar_a2m12" type="ray">
-        <!--
-          RPLIDAR A2M12 仿真近似：
-          - 360° 扫描，按实车 rosbag 近似为 1800 samples/rev（约 0.2°）
-          - 0.15~16m 量程，典型 10Hz
-          - topic/frame 保持 /scan + base_scan，兼容 Nav2/Cartographer/RTAB-Map
-        -->
+        <!-- A2M12 nominal profile; see pro_geometry.yaml. -->
         <always_on>true</always_on>
         <visualize>false</visualize>
         <pose>0 0 0 0 0 0</pose>
-        <update_rate>10</update_rate>
+        <update_rate>10.0</update_rate>
         <ray>
           <scan>
             <horizontal>
-              <samples>1800</samples>
+              <samples>1600</samples>
               <resolution>1.000000</resolution>
-              <min_angle>-3.14159265</min_angle>
-              <max_angle>3.14159265</max_angle>
+              <min_angle>-3.14159265359</min_angle>
+              <max_angle>3.13766566277</max_angle>
             </horizontal>
           </scan>
           <range>
-            <min>0.150000</min>
-            <max>16.0</max>
+            <min>0.2</min>
+            <max>12.0</max>
             <resolution>0.010000</resolution>
           </range>
           <noise>
@@ -192,25 +197,23 @@
         </plugin>
       </sensor>
     </link>
-
     <!-- 左轮 -->
     <link name="wheel_left_link">
-
+      <pose>0 0.08 0.033 -1.57079632679 0 0</pose>
       <inertial>
-        <pose>0 0.08 0.023 -1.57 0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
         <inertia>
-          <ixx>1.8158194e-03</ixx>
-          <ixy>-9.3392e-12</ixy>
-          <ixz>1.04909e-11</ixz>
-          <iyy>3.2922126e-03</iyy>
-          <iyz>5.75694e-11</iyz>
-          <izz>1.8158194e-03</izz>
+          <ixx>1.1175580e-05</ixx>
+          <ixy>-4.2369783e-11</ixy>
+          <ixz>-5.9381719e-09</ixz>
+          <iyy>1.1192413e-05</iyy>
+          <iyz>-1.4400107e-11</iyz>
+          <izz>2.0712558e-05</izz>
         </inertia>
         <mass>2.8498940e-02</mass>
       </inertial>
-
       <collision name="wheel_left_collision">
-        <pose>0 0.08 0.023 -1.57 0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
         <geometry>
           <cylinder>
             <radius>0.033</radius>
@@ -240,9 +243,8 @@
           </contact>
         </surface>
       </collision>
-
       <visual name="wheel_left_visual">
-        <pose>0 0.08 0.023 0 0 0</pose>
+        <pose>0 0 0 1.57079632679 0 0</pose>
         <geometry>
           <mesh>
             <uri>model://turtlebot3_common/meshes/wheels/left_tire.stl</uri>
@@ -255,25 +257,23 @@
         </material>
       </visual>
     </link>
-
     <!-- 右轮 -->
     <link name="wheel_right_link">
-
+      <pose>0 -0.08 0.033 -1.57079632679 0 0</pose>
       <inertial>
-        <pose>0.0 -0.08 0.023 -1.57 0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
         <inertia>
-          <ixx>1.8158194e-03</ixx>
-          <ixy>-9.3392e-12</ixy>
-          <ixz>1.04909e-11</ixz>
-          <iyy>3.2922126e-03</iyy>
-          <iyz>5.75694e-11</iyz>
-          <izz>1.8158194e-03</izz>
+          <ixx>1.1175580e-05</ixx>
+          <ixy>-4.2369783e-11</ixy>
+          <ixz>-5.9381719e-09</ixz>
+          <iyy>1.1192413e-05</iyy>
+          <iyz>-1.4400107e-11</iyz>
+          <izz>2.0712558e-05</izz>
         </inertia>
         <mass>2.8498940e-02</mass>
       </inertial>
-
       <collision name="wheel_right_collision">
-        <pose>0.0 -0.08 0.023 -1.57 0 0</pose>
+        <pose>0 0 0 0 0 0</pose>
         <geometry>
           <cylinder>
             <radius>0.033</radius>
@@ -303,9 +303,8 @@
           </contact>
         </surface>
       </collision>
-
       <visual name="wheel_right_visual">
-        <pose>0.0 -0.08 0.023 0 0 0</pose>
+        <pose>0 0 0 1.57079632679 0 0</pose>
         <geometry>
           <mesh>
             <uri>model://turtlebot3_common/meshes/wheels/right_tire.stl</uri>
@@ -318,25 +317,26 @@
         </material>
       </visual>
     </link>
-
     <!-- 后万向轮（被动接触） -->
-    <link name='caster_back_link'>
-      <pose>-0.081 0 -0.004 -1.57 0 0</pose>
+    <link name="caster_back_link">
+      <pose>-0.081 0 0.005 -1.57079632679 0 0</pose>
       <inertial>
+        <pose>0 0 0 0 0 0</pose>
         <mass>0.005</mass>
         <inertia>
           <ixx>0.001</ixx>
-          <ixy>0.000</ixy>
-          <ixz>0.000</ixz>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
           <iyy>0.001</iyy>
-          <iyz>0.000</iyz>
+          <iyz>0.0</iyz>
           <izz>0.001</izz>
         </inertia>
       </inertial>
-      <collision name='collision'>
+      <collision name="collision">
+        <pose>0 0 0 0 0 0</pose>
         <geometry>
           <sphere>
-            <radius>0.005000</radius>
+            <radius>0.005</radius>
           </sphere>
         </geometry>
         <surface>
@@ -353,78 +353,63 @@
         </surface>
       </collision>
     </link>
-
     <!-- RealSense D435i 近似模型 + 深度相机插件 -->
     <link name="camera_link">
-      <pose>0.035 0 0.185 0 0 0</pose>
-
+      <pose>0.0437 0.0175 0.175 0 0 0</pose>
       <inertial>
-        <pose>0 0 0 0 0 0</pose>
+        <pose>-0.008225 -0.0175 0 0 0 0</pose>
         <inertia>
-          <ixx>0.001</ixx>
-          <ixy>0.000</ixy>
-          <ixz>0.000</ixz>
-          <iyy>0.001</iyy>
-          <iyz>0.000</iyz>
-          <izz>0.001</izz>
+          <ixx>1e-4</ixx>
+          <ixy>0.0</ixy>
+          <ixz>0.0</ixz>
+          <iyy>1e-4</iyy>
+          <iyz>0.0</iyz>
+          <izz>1e-4</izz>
         </inertia>
         <mass>0.072</mass>
       </inertial>
-
       <collision name="realsense_d435i_collision">
-        <pose>0 0 0 0 0 0</pose>
+        <pose>-0.008225 -0.0175 0 0 0 0</pose>
         <geometry>
           <box>
-            <size>0.025 0.090 0.025</size>
+            <size>0.02505 0.09 0.025</size>
           </box>
         </geometry>
       </collision>
-
       <visual name="realsense_d435i_visual">
-        <pose>0 0 0 0 0 0</pose>
+        <pose>-0.008225 -0.0175 0 0 0 0</pose>
         <geometry>
           <box>
-            <size>0.025 0.090 0.025</size>
+            <size>0.02505 0.09 0.025</size>
           </box>
         </geometry>
         <material>
-          <ambient>0.05 0.08 0.14 1.0</ambient>
-          <diffuse>0.05 0.08 0.14 1.0</diffuse>
+          <ambient>0.86 0.86 0.83 1.0</ambient>
+          <diffuse>0.86 0.86 0.83 1.0</diffuse>
         </material>
       </visual>
-
       <sensor name="camera" type="depth">
+        <pose>0 0 0 0 0 0</pose>
         <always_on>true</always_on>
-        <visualize>true</visualize>
-        <update_rate>15</update_rate>
+        <visualize>false</visualize>
+        <update_rate>15.0</update_rate>
         <camera name="camera">
-          <horizontal_fov>1.51844</horizontal_fov>
+          <horizontal_fov>1.27294956185</horizontal_fov>
           <image>
             <width>640</width>
             <height>480</height>
             <format>R8G8B8</format>
           </image>
           <clip>
-            <near>0.30</near>
+            <near>0.3</near>
             <far>3.0</far>
           </clip>
         </camera>
         <plugin name="camera_driver" filename="libgazebo_ros_camera.so">
-          <alwaysOn>true</alwaysOn>
-          <updateRate>15.0</updateRate>
-          <cameraName>camera</cameraName>
-          <frameName>camera_link</frameName>
-          <!-- Legacy tags are kept for older gazebo_ros_camera variants. -->
-          <imageTopicName>/camera/color/image_raw</imageTopicName>
-          <cameraInfoTopicName>/camera/color/camera_info</cameraInfoTopicName>
-          <depthImageTopicName>/camera/aligned_depth_to_color/image_raw</depthImageTopicName>
-          <depthImageCameraInfoTopicName>/camera/aligned_depth_to_color/camera_info</depthImageCameraInfoTopicName>
-          <hackBaseline>0.07</hackBaseline>
-          <distortionK1>0.0</distortionK1>
-          <distortionK2>0.0</distortionK2>
-          <distortionK3>0.0</distortionK3>
-          <distortionT1>0.0</distortionT1>
-          <distortionT2>0.0</distortionT2>
+          <camera_name>camera</camera_name>
+          <frame_name>camera_depth_optical_frame</frame_name>
+          <min_depth>0.3</min_depth>
+          <max_depth>3.0</max_depth>
           <ros>
             <remapping>camera/image_raw:=camera/color/image_raw</remapping>
             <remapping>camera/camera_info:=camera/color/camera_info</remapping>
@@ -434,46 +419,41 @@
         </plugin>
       </sensor>
     </link>
-
     <!-- 关节定义：建立完整 TF 树 -->
     <joint name="base_joint" type="fixed">
       <parent>base_footprint</parent>
       <child>base_link</child>
-      <pose>0.0 0.0 0.010 0 0 0</pose>
+      <pose>0 0 0 0 0 0</pose>
     </joint>
-
     <joint name="wheel_left_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_left_link</child>
-      <pose>0.0 0.08 0.023 -1.57 0 0</pose>
+      <pose>0 0 0 0 0 0</pose>
       <axis>
         <xyz>0 0 1</xyz>
       </axis>
     </joint>
-
     <joint name="wheel_right_joint" type="revolute">
       <parent>base_link</parent>
       <child>wheel_right_link</child>
-      <pose>0.0 -0.08 0.023 -1.57 0 0</pose>
+      <pose>0 0 0 0 0 0</pose>
       <axis>
         <xyz>0 0 1</xyz>
       </axis>
     </joint>
-
-    <joint name='caster_back_joint' type='ball'>
+    <joint name="caster_back_joint" type="ball">
+      <pose>0 0 0 0 0 0</pose>
       <parent>base_link</parent>
       <child>caster_back_link</child>
     </joint>
-
     <joint name="imu_joint" type="fixed">
       <parent>base_link</parent>
       <child>imu_link</child>
-      <pose>-0.032 0 0.068 0 0 0</pose>
+      <pose>0 0 0 0 0 0</pose>
       <axis>
         <xyz>0 0 1</xyz>
       </axis>
     </joint>
-
     <joint name="lidar_joint" type="fixed">
       <parent>base_link</parent>
       <child>base_scan</child>
@@ -482,7 +462,6 @@
         <xyz>0 0 1</xyz>
       </axis>
     </joint>
-
     <joint name="camera_joint" type="fixed">
       <parent>base_link</parent>
       <child>camera_link</child>
@@ -491,46 +470,35 @@
         <xyz>0 0 1</xyz>
       </axis>
     </joint>
-
     <!--
       差速驱动插件：
       - 输入：/cmd_vel
       - 输出：/odom + odom->base_footprint TF
     -->
     <plugin name="turtlebot3_diff_drive" filename="libgazebo_ros_diff_drive.so">
-
       <ros>
         <!-- <namespace>/tb3</namespace> -->
       </ros>
-
       <update_rate>30</update_rate>
-
       <!-- wheels -->
       <left_joint>wheel_left_joint</left_joint>
       <right_joint>wheel_right_joint</right_joint>
-
       <!-- kinematics -->
-      <wheel_separation>0.160</wheel_separation>
+      <wheel_separation>0.16</wheel_separation>
       <wheel_diameter>0.066</wheel_diameter>
-
       <!-- limits -->
       <max_wheel_torque>20</max_wheel_torque>
       <max_wheel_acceleration>1.0</max_wheel_acceleration>
-
       <!-- 使用绝对话题，避免命名空间混乱时订阅不到 -->
       <command_topic>/cmd_vel</command_topic>
-
       <!-- output -->
       <publish_odom>true</publish_odom>
       <publish_odom_tf>true</publish_odom_tf>
       <publish_wheel_tf>false</publish_wheel_tf>
-
       <odometry_topic>/odom</odometry_topic>
       <odometry_frame>odom</odometry_frame>
       <robot_base_frame>base_footprint</robot_base_frame>
-
     </plugin>
-
     <!-- 关节状态发布（便于 RViz 与状态可视化） -->
     <plugin name="turtlebot3_joint_state" filename="libgazebo_ros_joint_state_publisher.so">
       <ros>

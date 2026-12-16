@@ -1,5 +1,16 @@
 # turtlebot3_pro
 
+## Burger Pro 模型与静态采集
+
+[模型参数、依据和验收步骤](docs/pro-model.md) · [本次 Gazebo 读数](docs/pro-model-test.txt) · [安装参数表](turtlebot3_pro_description/urdf/pro_geometry.yaml)
+
+雷达扫描面高 205 mm、相机深度参考高 175 mm 均为待实测的初值。修改安装参数后，按验收步骤同步 URDF 和 SDF 并重新构建。请将仿真和实车放在不同的 ROS 域。
+
+- 只看安装 TF 用 `ros2 launch turtlebot3_pro_bringup description_only.launch.py`。它只启动 robot_state_publisher。
+- 采集实车数据用 `ros2 launch turtlebot3_pro_bringup sensors_only.launch.py`。默认打开相机和雷达，不启动 OpenCR 或速度桥。已有底盘 TF 时保留默认设置，无其他 TF 发布者时可加 `publish_description:=true`。
+
+## 软件包
+
 这是一个聚合仓库，包含你当前 TurtleBot3 Pro 相关的 7 个 ROS 2 包：
 
 - `turtlebot3_pro_bringup`：本体描述/TF 启动，含 `Twist -> TwistStamped` 桥接。
