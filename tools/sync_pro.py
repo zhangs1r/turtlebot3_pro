@@ -3,6 +3,7 @@
 Default is a no-write consistency check. Run with ROS Humble sourced.
 """
 import argparse
+import json
 import math
 from pathlib import Path
 from xml.etree import ElementTree as ET
@@ -37,6 +38,60 @@ def pose(elem, xyz, rpy=(0, 0, 0)):
         node = ET.Element('pose')
         elem.insert(0, node)
     node.text = values([*xyz, *rpy])
+
+
+def sensor_visuals(link, description, robot):
+    """Recreate every cosmetic part in link coordinates, not just visual[0]."""
+    for old in link.findall('visual'):
+        link.remove(old)
+    for src in description.findall('visual'):
+        dst = ET.Element('visual', name=src.get('name'))
+        link.insert(list(link).index(link.find('sensor')), dst)
+        ref = src.find('origin')
+        pose(dst, numbers(ref.get('xyz')), numbers(ref.get('rpy')))
+        shape = src.find('geometry')[0]
+        obj = ET.SubElement(ET.SubElement(dst, 'geometry'), shape.tag)
+        for key, val in shape.attrib.items():
+            ET.SubElement(obj, key).text = values(numbers(val))
+        label = src.find('material').get('name')
+        rgba = robot.find(f"material[@name='{label}']/color").get('rgba')
+        mat = ET.SubElement(dst, 'material')
+        for key in ('ambient', 'diffuse'):
+            ET.SubElement(mat, key).text = rgba
+        ET.SubElement(mat, 'specular').text = '0.22 0.25 0.27 1'
+
+
+PASSPORT = ROOT / 'docs/pro-atlas.html'
+
+
+def passport(model, config):
+    # Keep a single offline document. Only the live snapshot is generated;
+    # historical observations and the renderer live outside this block.
+    data = {'geometry': config, 'links': {}}
+    for link in model.findall('link'):
+        name = link.get('name')
+        entry = {'pose': numbers(link.findtext('pose', '0 0 0 0 0 0')),
+                 'mass': float(link.findtext('inertial/mass', '0')), 'parts': []}
+        data['links'][name] = entry
+        for tag in ('collision', 'visual'):
+            for obj in link.findall(tag):
+                shape = obj.find('geometry')[0]
+                if shape.tag == 'mesh':  # Illustrate chassis without embedding third-party STLs.
+                    continue
+                dims = {key.tag: (lambda v: v[0] if len(v) == 1 else v)(numbers(key.text)) for key in shape}
+                part = [obj.get('name'), numbers(obj.findtext('pose')), shape.tag, dims,
+                        numbers(obj.findtext('material/diffuse', '0.3 0.4 0.5 1'))]
+                if tag == 'collision':
+                    entry['collision'] = part
+                else:
+                    entry['parts'].append(part)
+    data['drive'] = {k: float(model.findtext(f"plugin[@name='turtlebot3_diff_drive']/{k}"))
+                     for k in ('wheel_separation', 'wheel_diameter')}
+    start = '<script id="snapshot" type="application/json">'
+    head, tail = PASSPORT.read_text().split(start)
+    _, tail = tail.split('</script>', 1)
+    blob = json.dumps(data, sort_keys=True, ensure_ascii=True, indent=2).replace('<', r'\u003c')
+    return head + start + '\n' + blob + '\n</script>' + tail
 
 
 def render():
@@ -83,7 +138,11 @@ def render():
         joint = next(j for j in model.findall('joint') if j.findtext('child') == name)
         pose(joint, (0,0,0))
         description = u.find(f"link[@name='{name}']")
+        if name in ('base_scan', 'camera_link'):
+            sensor_visuals(link, description, u)
         for kind in ('collision', 'visual', 'inertial'):
+            if kind == 'visual' and name in ('base_scan', 'camera_link'):
+                continue
             dest, src = link.find(kind), description.find(kind)
             if dest is None or src is None:
                 continue
@@ -126,7 +185,7 @@ def render():
     ys = [numbers(joints['wheel_'+side+'_link'].find('origin').get('xyz'))[1] for side in ('left','right')]
     set_text(drive,'wheel_separation',ys[0]-ys[1])
     ET.indent(s, space='  ')
-    return {URDF:urdf, SDF:'<?xml version="1.0" ?>\n'+ET.tostring(s,encoding='unicode')+'\n'}
+    return {PASSPORT: passport(model, config), URDF:urdf, SDF:'<?xml version="1.0" ?>\n'+ET.tostring(s,encoding='unicode')+'\n'}
 
 
 if __name__ == '__main__':

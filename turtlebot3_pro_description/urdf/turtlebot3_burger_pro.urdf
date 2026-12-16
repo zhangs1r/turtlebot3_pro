@@ -9,12 +9,34 @@
   说明：
   1) 本文件是“源文件”，建议优先修改这里。
   2) turtlebot3_burger_pro.urdf 可由 xacro 展开生成，适合运行时直接加载。
-  3) 本体几何沿用 TB3 Burger；传感器按 pro_geometry.yaml 的照片估值与 SDK 名义参数生成，未标定。
+  3) 本体几何沿用 TB3 Burger；安装估计与 SDK 尺寸见 pro_geometry.yaml；外观细节不参与物理计算。
 -->
 <robot name="turtlebot3_burger">
   <!-- 保留与官方依赖对齐（当前未直接 include）。 -->
   <!-- <xacro:include filename="$(find turtlebot3_description)/urdf/common_properties.urdf"/> -->
-  <!-- 可视化颜色定义（不影响物理，仅影响 RViz/Gazebo 外观）。 -->
+  <!-- Cosmetic geometry only. All offsets are in the parent sensor's axes.
+       Lens recesses, rims and bands are illustrative, not optical frames. -->
+  <material name="anodized">
+    <color rgba="0.21 0.25 0.29 1"/>
+  </material>
+  <material name="graphite">
+    <color rgba="0.105 0.128 0.155 1"/>
+  </material>
+  <material name="smoke">
+    <color rgba="0.035 0.048 0.078 1"/>
+  </material>
+  <material name="aluminium">
+    <color rgba="0.84 0.87 0.89 1"/>
+  </material>
+  <material name="steel">
+    <color rgba="0.44 0.51 0.55 1"/>
+  </material>
+  <material name="optic">
+    <color rgba="0.055 0.31 0.39 1"/>
+  </material>
+  <material name="bezel">
+    <color rgba="0.40 0.28 0.56 1"/>
+  </material>
   <material name="black">
     <color rgba="0.0 0.0 0.0 1.0"/>
   </material>
@@ -163,25 +185,81 @@
   <joint name="scan_joint" type="fixed">
     <parent link="base_link"/>
     <child link="base_scan"/>
-    <origin rpy="0.0 0.0 0.0" xyz="-0.032 0.0 0.19499999999999998"/>
+    <origin rpy="0.0 0.0 0.0" xyz="-0.032 0.0 0.19599999999999998"/>
   </joint>
   <link name="base_scan">
-    <visual>
-      <origin rpy="0 0 0" xyz="0 0 -0.00899999999999998"/>
+    <visual name="lower_rim">
+      <origin rpy="0 0 0" xyz="0 0 -0.02747999999999998"/>
       <geometry>
-        <cylinder length="0.038" radius="0.038"/>
+        <cylinder length="0.00304" radius="0.03648"/>
       </geometry>
-      <material name="black"/>
+      <material name="anodized"/>
+    </visual>
+    <visual name="fixed_shell">
+      <origin rpy="0 0 0" xyz="0 0 -0.01892999999999998"/>
+      <geometry>
+        <cylinder length="0.01406" radius="0.038"/>
+      </geometry>
+      <material name="graphite"/>
+    </visual>
+    <visual name="seam">
+      <origin rpy="0 0 0" xyz="0 0 -0.010949999999999982"/>
+      <geometry>
+        <cylinder length="0.0018999999999999996" radius="0.03458"/>
+      </geometry>
+      <material name="smoke"/>
+    </visual>
+    <visual name="rotor">
+      <origin rpy="0 0 0" xyz="0 0 -0.007529999999999983"/>
+      <geometry>
+        <cylinder length="0.00494" radius="0.03686"/>
+      </geometry>
+      <material name="anodized"/>
+    </visual>
+    <visual name="window_band">
+      <origin rpy="0 0 0" xyz="0 0 -0.00030999999999998043"/>
+      <geometry>
+        <cylinder length="0.0095" radius="0.036289999999999996"/>
+      </geometry>
+      <material name="smoke"/>
+    </visual>
+    <visual name="top_edge">
+      <origin rpy="0 0 0" xyz="0 0 0.005960000000000017"/>
+      <geometry>
+        <cylinder length="0.0030399999999999984" radius="0.03686"/>
+      </geometry>
+      <material name="graphite"/>
+    </visual>
+    <visual name="cap">
+      <origin rpy="0 0 0" xyz="0 0 0.008240000000000018"/>
+      <geometry>
+        <cylinder length="0.0015200000000000014" radius="0.03496"/>
+      </geometry>
+      <material name="anodized"/>
+    </visual>
+    <visual name="window_trim">
+      <origin rpy="0 0 0" xyz="0.036062 0 0"/>
+      <geometry>
+        <box size="0.0012 0.020 0.009"/>
+      </geometry>
+      <material name="bezel"/>
+    </visual>
+    <visual name="aperture">
+      <origin rpy="0 0 0" xyz="0.036746 0 0"/>
+      <geometry>
+        <box size="0.0006 0.017 0.0065"/>
+      </geometry>
+      <material name="smoke"/>
     </visual>
     <collision>
-      <origin rpy="0 0 0" xyz="0 0 -0.00899999999999998"/>
+      <origin rpy="0 0 0" xyz="0 0 -0.009999999999999981"/>
       <geometry>
         <cylinder length="0.038" radius="0.038"/>
       </geometry>
     </collision>
     <inertial>
       <mass value="0.19"/>
-      <origin xyz="0 0 -0.00899999999999998"/>
+      <origin xyz="0 0 -0.009999999999999981"/>
       <inertia ixx="0.001" ixy="0.0" ixz="0.0" iyy="0.001" iyz="0.0" izz="0.001"/>
     </inertial>
   </link>
@@ -189,15 +267,106 @@
   <joint name="camera_joint" type="fixed">
     <parent link="base_link"/>
     <child link="camera_link"/>
-    <origin rpy="0.0 0.0 0.0" xyz="0.0437 0.0175 0.16499999999999998"/>
+    <origin rpy="0.00314159265359 0.00715584993318 0.0" xyz="0.0437 0.0175 0.1638"/>
   </joint>
   <link name="camera_link">
-    <visual>
-      <origin rpy="0 0 0" xyz="-0.008225 -0.0175 0"/>
+    <visual name="housing">
+      <origin rpy="0 0 0" xyz="-0.009225 -0.0175 0"/>
       <geometry>
-        <box size="0.02505 0.09 0.025"/>
+        <box size="0.02305 0.065 0.025"/>
       </geometry>
-      <material name="white"/>
+      <material name="aluminium"/>
+    </visual>
+    <visual name="glass">
+      <origin rpy="0 0 0" xyz="0.0027 -0.0175 0"/>
+      <geometry>
+        <box size="0.0008 0.065 0.021"/>
+      </geometry>
+      <material name="smoke"/>
+    </visual>
+    <visual name="end_left">
+      <origin rpy="0 1.5707963267948966 0" xyz="-0.009225 0.015 0"/>
+      <geometry>
+        <cylinder length="0.02305" radius="0.0125"/>
+      </geometry>
+      <material name="aluminium"/>
+    </visual>
+    <visual name="mask_left">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.0027 0.015 0"/>
+      <geometry>
+        <cylinder length="0.0008" radius="0.0105"/>
+      </geometry>
+      <material name="smoke"/>
+    </visual>
+    <visual name="end_right">
+      <origin rpy="0 1.5707963267948966 0" xyz="-0.009225 -0.05 0"/>
+      <geometry>
+        <cylinder length="0.02305" radius="0.0125"/>
+      </geometry>
+      <material name="aluminium"/>
+    </visual>
+    <visual name="mask_right">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.0027 -0.05 0"/>
+      <geometry>
+        <cylinder length="0.0008" radius="0.0105"/>
+      </geometry>
+      <material name="smoke"/>
+    </visual>
+    <visual name="rim_a">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.00345 0.014499999999999999 0"/>
+      <geometry>
+        <cylinder length="0.0007" radius="0.0042"/>
+      </geometry>
+      <material name="steel"/>
+    </visual>
+    <visual name="lens_a">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.00405 0.014499999999999999 0"/>
+      <geometry>
+        <cylinder length="0.0005" radius="0.003192"/>
+      </geometry>
+      <material name="optic"/>
+    </visual>
+    <visual name="rim_b">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.00345 0.0 0"/>
+      <geometry>
+        <cylinder length="0.0007" radius="0.005"/>
+      </geometry>
+      <material name="steel"/>
+    </visual>
+    <visual name="lens_b">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.00405 0.0 0"/>
+      <geometry>
+        <cylinder length="0.0005" radius="0.0038"/>
+      </geometry>
+      <material name="optic"/>
+    </visual>
+    <visual name="rim_c">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.00345 -0.026500000000000003 0"/>
+      <geometry>
+        <cylinder length="0.0007" radius="0.0074"/>
+      </geometry>
+      <material name="steel"/>
+    </visual>
+    <visual name="lens_c">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.00405 -0.026500000000000003 0"/>
+      <geometry>
+        <cylinder length="0.0005" radius="0.0056240000000000005"/>
+      </geometry>
+      <material name="optic"/>
+    </visual>
+    <visual name="rim_d">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.00345 -0.0495 0"/>
+      <geometry>
+        <cylinder length="0.0007" radius="0.005"/>
+      </geometry>
+      <material name="steel"/>
+    </visual>
+    <visual name="lens_d">
+      <origin rpy="0 1.5707963267948966 0" xyz="0.00405 -0.0495 0"/>
+      <geometry>
+        <cylinder length="0.0005" radius="0.0038"/>
+      </geometry>
+      <material name="optic"/>
     </visual>
     <collision>
       <origin rpy="0 0 0" xyz="-0.008225 -0.0175 0"/>

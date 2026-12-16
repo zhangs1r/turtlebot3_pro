@@ -5,7 +5,7 @@
   说明：
   1) 本文件是“源文件”，建议优先修改这里。
   2) turtlebot3_burger_pro.urdf 可由 xacro 展开生成，适合运行时直接加载。
-  3) 本体几何沿用 TB3 Burger；传感器按 pro_geometry.yaml 的照片估值与 SDK 名义参数生成，未标定。
+  3) 本体几何沿用 TB3 Burger；安装估计与 SDK 尺寸见 pro_geometry.yaml；外观细节不参与物理计算。
 -->
 <robot name="turtlebot3_burger"
   xmlns:xacro="http://ros.org/wiki/xacro">
@@ -25,6 +25,7 @@
   <xacro:property name="shell_dz" value="${lid.shell_top_z - lid.shell_height/2 - lid.scan_z}"/>
   <xacro:property name="camera_x" value="${lid.x + cam.front_from_lidar_x - cam.front_to_depth_zero}"/>
   <!-- 可视化颜色定义（不影响物理，仅影响 RViz/Gazebo 外观）。 -->
+  <xacro:include filename="pro_visuals.xacro"/>
   <material name="black"><color rgba="0.0 0.0 0.0 1.0"/></material>
   <material name="dark"><color rgba="0.3 0.3 0.3 1.0"/></material>
   <material name="light_black"><color rgba="0.4 0.4 0.4 1.0"/></material>
@@ -175,13 +176,7 @@
   </joint>
 
   <link name="${namespace}base_scan">
-    <visual>
-      <origin xyz="0 0 ${shell_dz}" rpy="0 0 0"/>
-      <geometry>
-        <cylinder length="${lid.shell_height}" radius="${lid.radius}"/>
-      </geometry>
-      <material name="black"/>
-    </visual>
+    <xacro:scanner_finish/>
 
     <collision>
       <origin xyz="0 0 ${shell_dz}" rpy="0 0 0"/>
@@ -205,13 +200,7 @@
   </joint>
 
   <link name="${namespace}camera_link">
-    <visual>
-      <origin xyz="${cam.front_to_depth_zero-cam.size[0]/2} ${cam.body_y} 0" rpy="0 0 0"/>
-      <geometry>
-        <box size="${cam.size[0]} ${cam.size[1]} ${cam.size[2]}"/>
-      </geometry>
-      <material name="white"/>
-    </visual>
+    <xacro:camera_finish/>
 
     <collision>
       <origin xyz="${cam.front_to_depth_zero-cam.size[0]/2} ${cam.body_y} 0" rpy="0 0 0"/>

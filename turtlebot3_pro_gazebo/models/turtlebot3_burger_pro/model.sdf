@@ -126,9 +126,9 @@
     </link>
     <!-- RPLIDAR A2M12 链接 + Ray Sensor（发布 /scan） -->
     <link name="base_scan">
-      <pose>-0.032 0 0.205 0 0 0</pose>
+      <pose>-0.032 0 0.206 0 0 0</pose>
       <inertial>
-        <pose>0 0 -0.009 0 0 0</pose>
+        <pose>0 0 -0.01 0 0 0</pose>
         <inertia>
           <ixx>0.001</ixx>
           <ixy>0.0</ixy>
@@ -140,7 +140,7 @@
         <mass>0.19</mass>
       </inertial>
       <collision name="lidar_sensor_collision">
-        <pose>0 0 -0.009 0 0 0</pose>
+        <pose>0 0 -0.01 0 0 0</pose>
         <geometry>
           <cylinder>
             <radius>0.038</radius>
@@ -148,17 +148,128 @@
           </cylinder>
         </geometry>
       </collision>
-      <visual name="lidar_sensor_visual">
-        <pose>0 0 -0.009 0 0 0</pose>
+      <visual name="lower_rim">
+        <pose>0 0 -0.02748 0 0 0</pose>
         <geometry>
           <cylinder>
-            <radius>0.038</radius>
-            <length>0.038</length>
+            <length>0.00304</length>
+            <radius>0.03648</radius>
           </cylinder>
         </geometry>
         <material>
-          <ambient>0.08 0.08 0.08 1.0</ambient>
-          <diffuse>0.08 0.08 0.08 1.0</diffuse>
+          <ambient>0.21 0.25 0.29 1</ambient>
+          <diffuse>0.21 0.25 0.29 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="fixed_shell">
+        <pose>0 0 -0.01893 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.01406</length>
+            <radius>0.038</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.105 0.128 0.155 1</ambient>
+          <diffuse>0.105 0.128 0.155 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="seam">
+        <pose>0 0 -0.01095 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0019</length>
+            <radius>0.03458</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.035 0.048 0.078 1</ambient>
+          <diffuse>0.035 0.048 0.078 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="rotor">
+        <pose>0 0 -0.00753 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.00494</length>
+            <radius>0.03686</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.21 0.25 0.29 1</ambient>
+          <diffuse>0.21 0.25 0.29 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="window_band">
+        <pose>0 0 -0.00031 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0095</length>
+            <radius>0.03629</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.035 0.048 0.078 1</ambient>
+          <diffuse>0.035 0.048 0.078 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="top_edge">
+        <pose>0 0 0.00596 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.00304</length>
+            <radius>0.03686</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.105 0.128 0.155 1</ambient>
+          <diffuse>0.105 0.128 0.155 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="cap">
+        <pose>0 0 0.00824 0 0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.00152</length>
+            <radius>0.03496</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.21 0.25 0.29 1</ambient>
+          <diffuse>0.21 0.25 0.29 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="window_trim">
+        <pose>0.036062 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0012 0.02 0.009</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.40 0.28 0.56 1</ambient>
+          <diffuse>0.40 0.28 0.56 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="aperture">
+        <pose>0.036746 0 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0006 0.017 0.0065</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.035 0.048 0.078 1</ambient>
+          <diffuse>0.035 0.048 0.078 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
         </material>
       </visual>
       <sensor name="rplidar_a2m12" type="ray">
@@ -355,7 +466,7 @@
     </link>
     <!-- RealSense D435i 近似模型 + 深度相机插件 -->
     <link name="camera_link">
-      <pose>0.0437 0.0175 0.175 0 0 0</pose>
+      <pose>0.0437 0.0175 0.1738 0.00314159265359 0.00715584993318 0</pose>
       <inertial>
         <pose>-0.008225 -0.0175 0 0 0 0</pose>
         <inertia>
@@ -376,16 +487,198 @@
           </box>
         </geometry>
       </collision>
-      <visual name="realsense_d435i_visual">
-        <pose>-0.008225 -0.0175 0 0 0 0</pose>
+      <visual name="housing">
+        <pose>-0.009225 -0.0175 0 0 0 0</pose>
         <geometry>
           <box>
-            <size>0.02505 0.09 0.025</size>
+            <size>0.02305 0.065 0.025</size>
           </box>
         </geometry>
         <material>
-          <ambient>0.86 0.86 0.83 1.0</ambient>
-          <diffuse>0.86 0.86 0.83 1.0</diffuse>
+          <ambient>0.84 0.87 0.89 1</ambient>
+          <diffuse>0.84 0.87 0.89 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="glass">
+        <pose>0.0027 -0.0175 0 0 0 0</pose>
+        <geometry>
+          <box>
+            <size>0.0008 0.065 0.021</size>
+          </box>
+        </geometry>
+        <material>
+          <ambient>0.035 0.048 0.078 1</ambient>
+          <diffuse>0.035 0.048 0.078 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="end_left">
+        <pose>-0.009225 0.015 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.02305</length>
+            <radius>0.0125</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.84 0.87 0.89 1</ambient>
+          <diffuse>0.84 0.87 0.89 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="mask_left">
+        <pose>0.0027 0.015 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0008</length>
+            <radius>0.0105</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.035 0.048 0.078 1</ambient>
+          <diffuse>0.035 0.048 0.078 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="end_right">
+        <pose>-0.009225 -0.05 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.02305</length>
+            <radius>0.0125</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.84 0.87 0.89 1</ambient>
+          <diffuse>0.84 0.87 0.89 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="mask_right">
+        <pose>0.0027 -0.05 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0008</length>
+            <radius>0.0105</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.035 0.048 0.078 1</ambient>
+          <diffuse>0.035 0.048 0.078 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="rim_a">
+        <pose>0.00345 0.0145 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0007</length>
+            <radius>0.0042</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.44 0.51 0.55 1</ambient>
+          <diffuse>0.44 0.51 0.55 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="lens_a">
+        <pose>0.00405 0.0145 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0005</length>
+            <radius>0.003192</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.055 0.31 0.39 1</ambient>
+          <diffuse>0.055 0.31 0.39 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="rim_b">
+        <pose>0.00345 0 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0007</length>
+            <radius>0.005</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.44 0.51 0.55 1</ambient>
+          <diffuse>0.44 0.51 0.55 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="lens_b">
+        <pose>0.00405 0 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0005</length>
+            <radius>0.0038</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.055 0.31 0.39 1</ambient>
+          <diffuse>0.055 0.31 0.39 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="rim_c">
+        <pose>0.00345 -0.0265 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0007</length>
+            <radius>0.0074</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.44 0.51 0.55 1</ambient>
+          <diffuse>0.44 0.51 0.55 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="lens_c">
+        <pose>0.00405 -0.0265 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0005</length>
+            <radius>0.005624</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.055 0.31 0.39 1</ambient>
+          <diffuse>0.055 0.31 0.39 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="rim_d">
+        <pose>0.00345 -0.0495 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0007</length>
+            <radius>0.005</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.44 0.51 0.55 1</ambient>
+          <diffuse>0.44 0.51 0.55 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
+        </material>
+      </visual>
+      <visual name="lens_d">
+        <pose>0.00405 -0.0495 0 0 1.57079632679 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.0005</length>
+            <radius>0.0038</radius>
+          </cylinder>
+        </geometry>
+        <material>
+          <ambient>0.055 0.31 0.39 1</ambient>
+          <diffuse>0.055 0.31 0.39 1</diffuse>
+          <specular>0.22 0.25 0.27 1</specular>
         </material>
       </visual>
       <sensor name="camera" type="depth">

@@ -4,11 +4,13 @@
 
 [模型参数、依据和验收步骤](docs/pro-model.md) · [本次 Gazebo 读数](docs/pro-model-test.txt) · [安装参数表](turtlebot3_pro_description/urdf/pro_geometry.yaml)
 
-雷达扫描面高 205 mm、相机深度参考高 175 mm 均为待实测的初值。修改安装参数后，按验收步骤同步 URDF 和 SDF 并重新构建。请将仿真和实车放在不同的 ROS 域。
+**[整车三维标定手册 · 单文件离线版](docs/pro-atlas.html)**（下载原文件，用浏览器打开）。雷达取水平等效高度 206 mm；深度参考 173.8 mm，横滚 +0.18°、俯仰 +0.41°，偏航未测。实测记录、参数来源和模型限制见手册。修改安装参数后，按验收步骤同步 URDF 和 SDF 并重新构建。请将仿真和实车放在不同的 ROS 域。
 
 - 只看安装 TF 用 `ros2 launch turtlebot3_pro_bringup description_only.launch.py`。它只启动 robot_state_publisher。
 - 采集实车数据用 `ros2 launch turtlebot3_pro_bringup sensors_only.launch.py`。默认打开相机和雷达，不启动 OpenCR 或速度桥。已有底盘 TF 时保留默认设置，无其他 TF 发布者时可加 `publish_description:=true`。
 - D435i 采集配置在 `turtlebot3_pro_bringup/config/d435i_capture.yaml`。它以真机 CameraInfo 验证过的 640 × 480、15 Hz 彩色与深度流为默认值。
+
+[Gazebo 实际外观预览](docs/pro-gazebo-preview.png) · [真机检查脚本说明](tools/hardware/README.md)
 
 ## 软件包
 

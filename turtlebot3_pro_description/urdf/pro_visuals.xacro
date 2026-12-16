@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  <!-- Cosmetic geometry only. All offsets are in the parent sensor's axes.
+       Lens recesses, rims and bands are illustrative, not optical frames. -->
+  <material name="anodized"><color rgba="0.21 0.25 0.29 1"/></material>
+  <material name="graphite"><color rgba="0.105 0.128 0.155 1"/></material>
+  <material name="smoke"><color rgba="0.035 0.048 0.078 1"/></material>
+  <material name="aluminium"><color rgba="0.84 0.87 0.89 1"/></material>
+  <material name="steel"><color rgba="0.44 0.51 0.55 1"/></material>
+  <material name="optic"><color rgba="0.055 0.31 0.39 1"/></material>
+  <material name="bezel"><color rgba="0.40 0.28 0.56 1"/></material>
+  <xacro:macro name="pro_round" params="id xyz r length finish pitch:=0">
+    <visual name="${id}">
+      <origin xyz="${xyz}" rpy="0 ${pitch} 0"/>
+      <geometry><cylinder length="${length}" radius="${r}"/></geometry>
+      <material name="${finish}"/>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="pro_panel" params="id xyz size finish">
+    <visual name="${id}">
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <geometry><box size="${size}"/></geometry>
+      <material name="${finish}"/>
+    </visual>
+  </xacro:macro>
+  <xacro:macro name="scanner_finish">
+    <xacro:property name="r" value="${lid.radius}"/>
+    <xacro:property name="h" value="${lid.shell_height}"/>
+    <xacro:macro name="ring" params="id a b ratio mat">
+      <xacro:pro_round id="${id}" xyz="0 0 ${shell_dz+(a+b-1)*h/2}" r="${r*ratio}" length="${(b-a)*h}" finish="${mat}"/>
+    </xacro:macro>
+    <xacro:ring id="lower_rim" a="0" b="0.08" ratio="0.96" mat="anodized"/>
+    <xacro:ring id="fixed_shell" a="0.08" b="0.45" ratio="1" mat="graphite"/>
+    <xacro:ring id="seam" a="0.45" b="0.50" ratio="0.91" mat="smoke"/>
+    <xacro:ring id="rotor" a="0.50" b="0.63" ratio="0.97" mat="anodized"/>
+    <xacro:ring id="window_band" a="0.63" b="0.88" ratio="0.955" mat="smoke"/>
+    <xacro:ring id="top_edge" a="0.88" b="0.96" ratio="0.97" mat="graphite"/>
+    <xacro:ring id="cap" a="0.96" b="1" ratio="0.92" mat="anodized"/>
+    <xacro:pro_panel id="window_trim" xyz="${r*0.949} 0 0" size="0.0012 0.020 0.009" finish="bezel"/>
+    <xacro:pro_panel id="aperture" xyz="${r*0.967} 0 0" size="0.0006 0.017 0.0065" finish="smoke"/>
+  </xacro:macro>
+  <xacro:macro name="camera_finish">
+    <xacro:property name="front" value="${cam.front_to_depth_zero}"/>
+    <xacro:property name="y" value="${cam.body_y}"/>
+    <xacro:property name="r" value="${cam.size[2]/2}"/>
+    <xacro:property name="w" value="${cam.size[1]-2*r}"/>
+    <xacro:property name="l" value="${cam.size[0]-0.002}"/>
+    <xacro:property name="mid" value="${front-0.002-l/2}"/>
+    <xacro:pro_panel id="housing" xyz="${mid} ${y} 0" size="${l} ${w} ${2*r}" finish="aluminium"/>
+    <xacro:pro_panel id="glass" xyz="${front-0.0016} ${y} 0" size="0.0008 ${w} ${2*r-0.004}" finish="smoke"/>
+    <xacro:macro name="endcap" params="key sign">
+      <xacro:pro_round id="end_${key}" xyz="${mid} ${y+sign*w/2} 0" r="${r}" length="${l}" finish="aluminium" pitch="${pi/2}"/>
+      <xacro:pro_round id="mask_${key}" xyz="${front-0.0016} ${y+sign*w/2} 0" r="${r-0.002}" length="0.0008" finish="smoke" pitch="${pi/2}"/>
+    </xacro:macro>
+    <xacro:endcap key="left" sign="1"/><xacro:endcap key="right" sign="-1"/>
+    <xacro:macro name="lens" params="key dy radius">
+      <xacro:pro_round id="rim_${key}" xyz="${front-0.00085} ${y+dy} 0" r="${radius}" length="0.0007" finish="steel" pitch="${pi/2}"/>
+      <xacro:pro_round id="lens_${key}" xyz="${front-0.00025} ${y+dy} 0" r="${radius*0.76}" length="0.0005" finish="optic" pitch="${pi/2}"/>
+    </xacro:macro>
+    <xacro:lens key="a" dy="0.032" radius="0.0042"/>
+    <xacro:lens key="b" dy="0.0175" radius="0.005"/>
+    <xacro:lens key="c" dy="-0.009" radius="0.0074"/>
+    <xacro:lens key="d" dy="-0.032" radius="0.005"/>
+  </xacro:macro>
+</robot>

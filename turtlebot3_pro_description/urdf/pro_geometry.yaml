@@ -1,10 +1,10 @@
-# Burger Pro ONAD | PHOTO PRIOR, not a calibration. SI units, radian RPY.
+# Burger Pro | 2026-12-16 field estimates, not precision calibration. SI units, radian RPY.
 # base_footprint = ground under drive axle midpoint. See docs/pro-model.md.
 base_z: 0.010
 lidar:
   x: -0.032                # inherited; remeasure from axle, not plate edge
   y: 0.0
-  scan_z: 0.205            # provisional window height, NOT half shell height
+  scan_z: 0.206            # effective horizontal model, rough board transitions; not an axis fit
   rpy: [0.0, 0.0, 0.0]
   shell_top_z: 0.215       # photo, level nominal mount
   shell_height: 0.038      # annotated visible housing, incl. base verify separately
@@ -17,8 +17,9 @@ camera:
   front_from_lidar_x: 0.080 # photo prior: axis to camera forward face; confirm endpoints
   size: [0.02505, 0.090, 0.025]
   y: 0.0175              # nominal depth reference left of housing centre
-  center_z: 0.175          # approximate photo prior, not a measured optical centre
-  rpy: [0.0, 0.0, 0.0]
+  center_z: 0.1738         # depth origin above ground, 3 static floor fits
+  # +roll 0.18 deg, +pitch 0.41 deg (nose down); yaw assumed, not measured
+  rpy: [0.00314159265359, 0.00715584993318, 0.0]
   # simulation uses one ideal aligned RGB-D projection; offset in camera_link axes
   front_to_depth_zero: 0.0043 # SDK nominal 4.2 mm to glass + 0.1 mm
   optical_xyz: [0.0, 0.0, 0.0] # SDK depth_frame coincides with camera_link

@@ -76,6 +76,35 @@ class GeometryTest(unittest.TestCase):
         front=self.transforms['camera_link'][0,3]+float(c.find('origin').get('xyz').split()[0])+float(c.find('geometry/box').get('size').split()[0])/2
         self.assertAlmostEqual(front-lid['x'],cfg['camera']['front_from_lidar_x'])
 
+    def test_calibration_and_cosmetic_parts(self):
+        for name, height, degrees in [('base_scan', .206, [0, 0, 0]),
+                                      ('camera_link', .1738, [.18, .41, 0])]:
+            tf = self.transforms[name]
+            self.assertAlmostEqual(tf[2, 3], height)
+            np.testing.assert_allclose(tf[:3, :3], Rotation.from_euler(
+                'xyz', degrees, degrees=True).as_matrix(), atol=1e-10)
+            u = self.u.find(f"link[@name='{name}']")
+            s = self.s.find(f"link[@name='{name}']")
+            self.assertEqual(len(s.findall('collision')), 1)
+            self.assertEqual(len(s.findall('sensor')), 1)
+            self.assertGreaterEqual(len(u.findall('visual')), 8)
+            self.assertEqual(len(s.findall('visual')), len(u.findall('visual')))
+            for v in u.findall('visual'):
+                tag = v.get('name')
+                matches = s.findall(f"visual[@name='{tag}']")
+                self.assertEqual(len(matches), 1)
+                dst = matches[0]
+                o = v.find('origin')
+                np.testing.assert_allclose(sync.numbers(dst.findtext('pose')),
+                    sync.numbers(o.get('xyz')) + sync.numbers(o.get('rpy')), atol=1e-10)
+                shape = v.find('geometry')[0]
+                for key, val in shape.attrib.items():
+                    np.testing.assert_allclose(sync.numbers(dst.findtext(
+                        f'geometry/{shape.tag}/{key}')), sync.numbers(val), atol=1e-10)
+                color = v.find('material').get('name')
+                rgba = self.u.find(f"material[@name='{color}']/color").get('rgba')
+                self.assertEqual(dst.findtext('material/diffuse'), rgba)
+
     def test_inertias_and_ground_contact(self):
         for link in self.s.findall('link'):
             i=link.find('inertial/inertia')
