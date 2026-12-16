@@ -8,6 +8,7 @@
 
 - 只看安装 TF 用 `ros2 launch turtlebot3_pro_bringup description_only.launch.py`。它只启动 robot_state_publisher。
 - 采集实车数据用 `ros2 launch turtlebot3_pro_bringup sensors_only.launch.py`。默认打开相机和雷达，不启动 OpenCR 或速度桥。已有底盘 TF 时保留默认设置，无其他 TF 发布者时可加 `publish_description:=true`。
+- D435i 采集配置在 `turtlebot3_pro_bringup/config/d435i_capture.yaml`。它以真机 CameraInfo 验证过的 640 × 480、15 Hz 彩色与深度流为默认值。
 
 ## 软件包
 

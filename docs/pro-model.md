@@ -60,7 +60,7 @@ SDF 1.6 的 link pose 相对 model，joint pose 相对 child。原模型把一�
 
 硬件版 Xacro 默认 `sim_optical:=false`，只发布基座到 camera_link 安装变换。RealSense 驱动负责内部光学帧。仿真静态 URDF 是 `sim_optical:=true` 的展开结果，不可把这个仿真文件直接交给实车与 RealSense 重复发布内部 TF。
 
-`sensors_only` 按需加载可选驱动。只装了 `rplidar_ros` 时加 `start_camera:=false`，只装了 `realsense2_camera` 时加 `start_lidar:=false`。相机默认请求彩色和深度均为 640 × 480、15 Hz，打开深度对齐，关闭时域滤波和空洞填充。实车对齐图像请读取消息头的 frame_id 和对应 CameraInfo，不能直接套用仿真光学帧或焦距。
+`sensors_only` 按需加载可选驱动。只装了 `rplidar_ros` 时加 `start_camera:=false`，只装了 `realsense2_camera` 时加 `start_lidar:=false`。真实相机配置存放于 `turtlebot3_pro_bringup/config/d435i_capture.yaml`，默认请求彩色和深度均为 640 × 480、15 Hz，打开深度对齐，关闭时域滤波和空洞填充。实车对齐图像请读取消息头的 frame_id 和对应 CameraInfo，不能直接套用仿真光学帧或焦距。
 
 旧 `bringup.launch.py`、旧 RTAB-Map 传感器入口保留兼容，不作为本轮采集入口。车端还有同名但内容不同的旧真机 bringup，会启动 OpenCR。不要凭文件名判断是否会控制底盘。`sensors_only` 不改变已运行的其他进程，使用前仍需确认无人发布运动命令。
 

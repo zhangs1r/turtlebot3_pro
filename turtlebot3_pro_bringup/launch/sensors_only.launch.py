@@ -19,6 +19,9 @@ def include(package, filename, arguments, enabled):
 
 
 def generate_launch_description():
+    config_file = PathJoinSubstitution([
+        FindPackageShare('turtlebot3_pro_bringup'), 'config', 'd435i_capture.yaml'
+    ])
     return LaunchDescription([
         DeclareLaunchArgument('start_camera', default_value='true'),
         DeclareLaunchArgument('start_lidar', default_value='true'),
@@ -26,8 +29,6 @@ def generate_launch_description():
         DeclareLaunchArgument('lidar_serial_port', default_value='/dev/ttyUSB0'),
         DeclareLaunchArgument('lidar_serial_baudrate', default_value='256000'),
         DeclareLaunchArgument('lidar_scan_mode', default_value='Sensitivity'),
-        DeclareLaunchArgument('depth_profile', default_value='640,480,15'),
-        DeclareLaunchArgument('color_profile', default_value='640,480,15'),
         include('turtlebot3_pro_bringup', 'description_only.launch.py', {
             'use_sim_time':'false', 'sim_optical':'false'
         }, LC('publish_description')),
@@ -38,12 +39,6 @@ def generate_launch_description():
         }, LC('start_lidar')),
         include('realsense2_camera', 'rs_launch.py', {
             'camera_name':'camera', 'camera_namespace':'',
-            'enable_color':'true', 'enable_depth':'true',
-            'depth_module.depth_profile':LC('depth_profile'),
-            'rgb_camera.color_profile':LC('color_profile'),
-            'publish_tf':'true', 'align_depth.enable':'true',
-            'temporal_filter.enable':'false', 'hole_filling_filter.enable':'false',
-            'pointcloud.enable':'false', 'initial_reset':'false',
-            'enable_accel':'false', 'enable_gyro':'false'
+            'config_file':config_file
         }, LC('start_camera'))
     ])
