@@ -10,7 +10,7 @@ lidar:
   shell_height: 0.038      # annotated visible housing, incl. base verify separately
   radius: 0.038
   hz: 10.0
-  samples: 1600            # nominal 16 kHz at 10 Hz, not ROS angle compensation
+  samples: 1800            # match real driver angle-compensated /scan slots (16 kHz nominal raw, 10 Hz)
   range_min: 0.2
   range_max: 12.0
 camera:

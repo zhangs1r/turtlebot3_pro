@@ -91,7 +91,7 @@ def main():
             color = received['camera/color/image_raw']
             depth = received['camera/aligned_depth_to_color/image_raw']
             ci = received['camera/aligned_depth_to_color/camera_info']
-            assert scan.header.frame_id == 'base_scan' and len(scan.ranges) == 1600
+            assert scan.header.frame_id == 'base_scan' and len(scan.ranges) == 1800
             assert np.allclose([scan.range_min, scan.range_max], [.2, 12])
             assert all(m.header.frame_id == 'camera_depth_optical_frame' for m in (color, depth, ci))
             assert all((m.width, m.height) == (640, 480) for m in (color, depth, ci))
